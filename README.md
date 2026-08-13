@@ -33,7 +33,7 @@ browser (Chrome, Firefox, Edge, Safari). That's it.
 
 ## What's inside
 
-The challenge has 4 levels, 14 questions total:
+The challenge has 8 levels, 30 questions total:
 
 | Level | Focus | Format |
 |---|---|---|
@@ -41,6 +41,10 @@ The challenge has 4 levels, 14 questions total:
 | 2 | Variables and control flow (`if`, `for`, command substitution) | One-line command |
 | 3 | DevOps essentials (`find`, `grep -r`, `kill`, `set -e`) | One-line command |
 | 4 | Full scripts (health check, log rotation, disk-space alert) | Multi-line script, checked against key requirements rather than an exact match |
+| 5 | Functions and arguments (`$1`, `$#`, `$@`, `return`) | One-line command |
+| 6 | Text processing (`awk`, `sed`, `cut`, `grep -c`, `sort`/`uniq`) | One-line command |
+| 7 | Arrays and loops (declaring, expanding, `while`, appending) | One-line command |
+| 8 | Error handling and traps (`set -u`, `set -o pipefail`, `trap`, `$?`) | One-line command |
 
 For one-liners, your answer is checked against a small set of accepted
 correct forms. For full scripts, your answer is checked against a checklist
