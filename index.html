@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bash Scripting Challenge</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f4f3ee;
+    color: #1a1a1a;
+    max-width: 720px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  p.subtitle { color: #555; font-size: 14px; margin-top: 0; margin-bottom: 24px; }
+
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .header-row .stats { color: #555; }
+  .header-row .stats b { color: #1a1a1a; }
+
+  .terminal {
+    background: #1a1a1a;
+    border-radius: 12px;
+    padding: 16px 20px;
+    color: #d4d4d4;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    margin-bottom: 16px;
+  }
+  .dots { display: flex; gap: 8px; margin-bottom: 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.red { background: #ff5f56; }
+  .dot.yellow { background: #ffbd2e; }
+  .dot.green { background: #27c93f; }
+
+  #question {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #e8e8e8;
+    white-space: pre-wrap;
+  }
+
+  .oneline-row { display: flex; align-items: center; gap: 8px; }
+  .oneline-row span { color: #27c93f; }
+  #answer {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #d4d4d4;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 4px 0;
+  }
+  #answer-multi {
+    display: none;
+    width: 100%;
+    background: transparent;
+    border: 1px solid #444;
+    border-radius: 6px;
+    outline: none;
+    color: #d4d4d4;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px;
+    resize: vertical;
+  }
+
+  #feedback {
+    min-height: 40px;
+    font-size: 13px;
+    margin: 0 0 16px;
+    white-space: pre-wrap;
+  }
+  #feedback.ok { color: #1a7d3a; }
+  #feedback.bad { color: #b3261e; }
+  #feedback.hint { color: #666; }
+
+  .actions { display: flex; gap: 8px; }
+  button {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button:hover { background: #eee; }
+  button:disabled { opacity: 0.5; cursor: default; }
+</style>
+</head>
+<body>
+
+<h1>Bash scripting challenge</h1>
+<p class="subtitle">Practice bash from basics to DevOps essentials, right in your terminal-style browser widget.</p>
+
+<div class="header-row">
+  <span id="level-label">Level 1: basics</span>
+  <span class="stats">Score: <b id="score">0</b>/<span id="total">14</span></span>
+</div>
+
+<div class="terminal">
+  <div class="dots">
+    <div class="dot red"></div>
+    <div class="dot yellow"></div>
+    <div class="dot green"></div>
+  </div>
+  <p id="question"></p>
+  <div class="oneline-row" id="oneline-row">
+    <span>$</span>
+    <input id="answer" type="text" autocomplete="off" placeholder="type your command..." />
+  </div>
+  <textarea id="answer-multi" rows="8" placeholder="#!/bin/bash&#10;write your script here..."></textarea>
+</div>
+
+<p id="feedback"></p>
+
+<div class="actions">
+  <button id="submit-btn">Check answer</button>
+  <button id="hint-btn">Show hint</button>
+  <button id="skip-btn">Skip</button>
+</div>
+
+<script>
+const levels = [
+  { label: "Level 1: basics", qs: [
+    { q: "List all files in the current directory, including hidden ones.", a: ["ls -a","ls -la","ls -al","ls -all"], hint: "ls has a flag for 'all' files." },
+    { q: "Print the current working directory.", a: ["pwd"], hint: "Three letters: print working directory." },
+    { q: "Make a new directory called 'logs'.", a: ["mkdir logs"], hint: "mkdir <name>" },
+    { q: "Show the last 20 lines of a file called app.log.", a: ["tail -n 20 app.log","tail -20 app.log"], hint: "tail has a -n flag for line count." }
+  ]},
+  { label: "Level 2: variables and control flow", qs: [
+    { q: "Write an if statement that checks whether the variable $STATUS equals 'running' (just the condition line, e.g. if [ ... ]).", a: ['if [ "$STATUS" = "running" ]','if [ $STATUS = "running" ]','if [ "$STATUS" == "running" ]'], hint: 'Use [ "$VAR" = "value" ]' },
+    { q: "Write a for loop header that iterates over files matching *.log (just the loop line, e.g. for ... do).", a: ["for f in *.log; do","for file in *.log; do"], hint: "for VAR in PATTERN; do" },
+    { q: "Assign the output of 'date' to a variable called NOW (command substitution).", a: ["NOW=$(date)","NOW=`date`"], hint: "Use $() around the command, no spaces around =." }
+  ]},
+  { label: "Level 3: DevOps essentials", qs: [
+    { q: "Find all .log files under /var/log modified in the last 1 day.", a: ["find /var/log -name \"*.log\" -mtime -1","find /var/log -name '*.log' -mtime -1"], hint: "find PATH -name PATTERN -mtime -N" },
+    { q: "Search recursively for the string 'ERROR' in all files under ./logs.", a: ["grep -r \"ERROR\" ./logs","grep -r ERROR ./logs","grep -rn \"ERROR\" ./logs"], hint: "grep -r PATTERN PATH" },
+    { q: "Kill a process using PID stored in variable $PID, forcefully.", a: ["kill -9 $PID","kill -9 \"$PID\""], hint: "kill -SIGNAL PID; SIGKILL is signal 9." },
+    { q: "Check if a script exits with an error and immediately stop the script (set option at top of script).", a: ["set -e"], hint: "One bash builtin toggles exit-on-error." }
+  ]},
+  { label: "Level 4: full scripts", multiline: true, qs: [
+    {
+      q: "Write a health-check script:\n- shebang line\n- curl a URL stored in $URL, capture the HTTP status code\n- if status is not 200, print 'DOWN' and exit 1\n- else print 'UP'",
+      hint: 'curl -s -o /dev/null -w "%{http_code}" $URL captures just the status code. Compare it in an if, then exit 1 on failure.',
+      checks: [
+        { re: /^#!\s*\/bin\/(ba)?sh/m, label: "starts with a shebang (#!/bin/bash)" },
+        { re: /curl/i, label: "uses curl to hit the URL" },
+        { re: /\$URL|"?\$\{?URL\}?"?/, label: "references the $URL variable" },
+        { re: /(!=|-ne|\bne\b).{0,15}200|200.{0,15}(!=|-ne|\bne\b)/, label: "compares the status code against 200" },
+        { re: /exit\s+1/, label: "exits with status 1 on failure" },
+        { re: /DOWN/i, label: "prints DOWN when unhealthy" },
+        { re: /UP/i, label: "prints UP when healthy" }
+      ]
+    },
+    {
+      q: "Write a log-rotation script:\n- shebang line\n- variable LOGFILE=/var/log/app.log\n- if LOGFILE exists and is larger than 10MB (use find or -s/du), move it to app.log.$(date +%Y%m%d) using mv\n- then recreate an empty app.log with touch",
+      hint: 'Use [ -f "$LOGFILE" ] to check existence, find $LOGFILE -size +10M to check size, mv with $(date +%Y%m%d) for the suffix, then touch.',
+      checks: [
+        { re: /^#!\s*\/bin\/(ba)?sh/m, label: "starts with a shebang (#!/bin/bash)" },
+        { re: /LOGFILE\s*=/, label: "defines a LOGFILE variable" },
+        { re: /-f\s+"?\$LOGFILE"?|-e\s+"?\$LOGFILE"?/, label: "checks the file exists" },
+        { re: /10M|10485760|size\s*\+10/i, label: "checks size against 10MB" },
+        { re: /mv\s/, label: "uses mv to rename the old log" },
+        { re: /date\s+\+%?Y%?m%?d|date\s+"?\+%Y%m%d"?/, label: "builds a date-based suffix" },
+        { re: /touch\s/, label: "recreates the log file with touch" }
+      ]
+    },
+    {
+      q: "Write a disk-space alert script:\n- shebang line\n- get disk usage percentage of / using df\n- if usage is greater than 90, echo a warning message\n- use a THRESHOLD variable set to 90",
+      hint: "df -h / | awk pulls out the percentage; strip the % sign; compare with -gt against $THRESHOLD.",
+      checks: [
+        { re: /^#!\s*\/bin\/(ba)?sh/m, label: "starts with a shebang (#!/bin/bash)" },
+        { re: /THRESHOLD\s*=\s*90/, label: "defines THRESHOLD=90" },
+        { re: /df\s+-?h?\s*\/?/, label: "uses df to check disk usage" },
+        { re: /awk|cut|sed/, label: "parses the percentage out of df's output" },
+        { re: /-gt|\bgt\b|>/, label: "compares usage against the threshold" },
+        { re: /echo/, label: "echoes a warning message" }
+      ]
+    }
+  ]}
+];
+
+let li = 0, qi = 0, score = 0;
+const total = levels.reduce((s,l)=>s+l.qs.length,0);
+document.getElementById('total').textContent = total;
+
+function current() { return levels[li].qs[qi]; }
+
+function render() {
+  document.getElementById('level-label').textContent = levels[li].label;
+  document.getElementById('question').textContent = current().q;
+  const fb = document.getElementById('feedback');
+  fb.textContent = '';
+  fb.className = '';
+  const multi = !!levels[li].multiline;
+  document.getElementById('oneline-row').style.display = multi ? 'none' : 'flex';
+  document.getElementById('answer-multi').style.display = multi ? 'block' : 'none';
+  document.getElementById('answer').value = '';
+  document.getElementById('answer-multi').value = '';
+  (multi ? document.getElementById('answer-multi') : document.getElementById('answer')).focus();
+}
+
+function normalize(s) {
+  return s.trim().replace(/\s+/g, ' ');
+}
+
+function next() {
+  qi++;
+  if (qi >= levels[li].qs.length) {
+    li++; qi = 0;
+    if (li >= levels.length) {
+      document.getElementById('question').textContent = "All done! Final score: " + score + "/" + total;
+      document.getElementById('oneline-row').style.display = 'none';
+      document.getElementById('answer-multi').style.display = 'none';
+      document.querySelectorAll('button').forEach(b => b.disabled = true);
+      return;
+    }
+  }
+  render();
+}
+
+function check() {
+  const fb = document.getElementById('feedback');
+  const multi = !!levels[li].multiline;
+
+  if (multi) {
+    const val = document.getElementById('answer-multi').value;
+    if (!val.trim()) {
+      fb.className = 'bad';
+      fb.textContent = 'Write a script first.';
+      return;
+    }
+    const checks = current().checks;
+    const results = checks.map(c => ({ ok: c.re.test(val), label: c.label }));
+    const passed = results.filter(r => r.ok).length;
+    const lines = results.map(r => (r.ok ? '\u2713 ' : '\u2717 ') + r.label).join('\n');
+    if (passed === checks.length) {
+      score++;
+      document.getElementById('score').textContent = score;
+      fb.className = 'ok';
+      fb.textContent = 'All checks passed:\n' + lines;
+      setTimeout(next, 1400);
+    } else {
+      fb.className = 'bad';
+      fb.textContent = passed + '/' + checks.length + ' checks passed:\n' + lines;
+    }
+    return;
+  }
+
+  const val = normalize(document.getElementById('answer').value);
+  if (!val) {
+    fb.className = 'bad';
+    fb.textContent = 'Type a command first.';
+    return;
+  }
+  const correct = current().a.some(a => normalize(a) === val);
+  if (correct) {
+    score++;
+    document.getElementById('score').textContent = score;
+    fb.className = 'ok';
+    fb.textContent = 'Correct.';
+    setTimeout(next, 700);
+  } else {
+    fb.className = 'bad';
+    fb.textContent = 'Not quite. Expected: ' + current().a[0];
+  }
+}
+
+document.getElementById('submit-btn').addEventListener('click', check);
+document.getElementById('answer').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+document.getElementById('answer-multi').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.ctrlKey) check();
+});
+document.getElementById('hint-btn').addEventListener('click', () => {
+  const fb = document.getElementById('feedback');
+  fb.className = 'hint';
+  fb.textContent = 'Hint: ' + current().hint;
+});
+document.getElementById('skip-btn').addEventListener('click', next);
+
+render();
+</script>
+</body>
+</html>
