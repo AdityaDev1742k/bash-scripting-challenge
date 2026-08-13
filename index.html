@@ -188,6 +188,38 @@ const levels = [
         { re: /echo/, label: "echoes a warning message" }
       ]
     }
+  ]},
+  { label: "Level 5: functions and arguments", qs: [
+    { q: "Write a function definition called greet (just the header line, e.g. function_name() {).", a: ["greet() {","function greet {","function greet() {"], hint: "name() { is the standard form." },
+    { q: "Inside a function, print the first argument passed to it.", a: ["echo $1","echo \"$1\""], hint: "Positional parameters start at $1 inside functions too." },
+    { q: "Print the total number of arguments passed to a script.", a: ["echo $#"], hint: "$# holds the argument count." },
+    { q: "Print all arguments passed to a script, as a single string.", a: ["echo $*","echo \"$*\"","echo $@","echo \"$@\""], hint: "$@ and $* both expand to all arguments." },
+    { q: "Return a non-zero status (2) from inside a function to signal failure.", a: ["return 2"], hint: "return only works inside functions, and takes an exit code." },
+    { q: "Call a function named backup_db and pass it one argument, $DB_NAME.", a: ["backup_db $DB_NAME","backup_db \"$DB_NAME\""], hint: "Call it like any command: function_name arg1" }
+  ]},
+  { label: "Level 6: text processing", qs: [
+    { q: "Use awk to print just the 3rd column of a space-separated file called data.txt.", a: ["awk '{print $3}' data.txt","awk '{ print $3 }' data.txt"], hint: "awk '{print $N}' prints column N." },
+    { q: "Use sed to replace all occurrences of 'foo' with 'bar' in file.txt (in place).", a: ["sed -i 's/foo/bar/g' file.txt","sed -i \"s/foo/bar/g\" file.txt"], hint: "sed -i 's/OLD/NEW/g' FILE edits in place." },
+    { q: "Use cut to extract the 1st field from a colon-separated file /etc/passwd.", a: ["cut -d: -f1 /etc/passwd","cut -d ':' -f1 /etc/passwd"], hint: "cut -d DELIMITER -f FIELD_NUM" },
+    { q: "Count the number of lines in a file called output.txt.", a: ["wc -l output.txt"], hint: "wc -l counts lines." },
+    { q: "Use grep to count how many lines in server.log contain 'ERROR' (just the count, not the matching lines).", a: ["grep -c ERROR server.log","grep -c \"ERROR\" server.log"], hint: "grep -c PATTERN FILE gives a count." },
+    { q: "Sort the contents of names.txt and remove duplicate lines, in one pipeline.", a: ["sort names.txt | uniq","sort -u names.txt"], hint: "uniq only removes adjacent duplicates, so sort first — or use sort -u." }
+  ]},
+  { label: "Level 7: arrays and loops", qs: [
+    { q: "Declare an array called SERVERS containing web1, web2, web3.", a: ["SERVERS=(web1 web2 web3)","SERVERS=(\"web1\" \"web2\" \"web3\")"], hint: "arr=(item1 item2 item3), no commas." },
+    { q: "Print all elements of an array called SERVERS.", a: ["echo ${SERVERS[@]}","echo \"${SERVERS[@]}\""], hint: "${arr[@]} expands to every element." },
+    { q: "Print the number of elements in array SERVERS.", a: ["echo ${#SERVERS[@]}"], hint: "${#arr[@]} gives array length." },
+    { q: "Write a for loop header that iterates over each element of array SERVERS (just the loop line).", a: ["for s in \"${SERVERS[@]}\"; do","for server in \"${SERVERS[@]}\"; do","for s in ${SERVERS[@]}; do"], hint: "for VAR in \"${arr[@]}\"; do" },
+    { q: "Write a while loop header that runs as long as variable COUNT is less than 10 (just the loop line).", a: ["while [ $COUNT -lt 10 ]; do","while [ \"$COUNT\" -lt 10 ]; do"], hint: "while [ CONDITION ]; do — use -lt for numeric less-than." },
+    { q: "Append the value 'web4' to the end of array SERVERS.", a: ["SERVERS+=(web4)","SERVERS+=(\"web4\")"], hint: "arr+=(newitem) appends." }
+  ]},
+  { label: "Level 8: error handling and traps", qs: [
+    { q: "Make a script exit immediately if any command fails.", a: ["set -e"], hint: "set -e = exit on error." },
+    { q: "Make a script treat unset variables as an error and exit.", a: ["set -u"], hint: "set -u = error on unset variables." },
+    { q: "Make a pipeline fail if any command in it fails, not just the last one.", a: ["set -o pipefail"], hint: "By default only the last command's exit code matters in a pipe — this changes that." },
+    { q: "Print the exit code of the last command that ran.", a: ["echo $?"], hint: "$? always holds the previous command's exit status." },
+    { q: "Set a trap that runs the function cleanup when the script exits (any reason).", a: ["trap cleanup EXIT","trap 'cleanup' EXIT"], hint: "trap COMMAND SIGNAL — EXIT fires on any script exit." },
+    { q: "Exit a script early with status code 1 and a message 'Missing config file' printed to stderr.", a: ["echo \"Missing config file\" >&2; exit 1","echo 'Missing config file' >&2; exit 1"], hint: ">&2 redirects to stderr; then exit with the code." }
   ]}
 ];
 
