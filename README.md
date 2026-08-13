@@ -33,7 +33,7 @@ browser (Chrome, Firefox, Edge, Safari). That's it.
 
 ## What's inside
 
-The challenge has 8 levels, 30 questions total:
+The challenge has 8 levels, 38 questions total:
 
 | Level | Focus | Format |
 |---|---|---|
